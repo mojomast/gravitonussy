@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Graviton — Dark Matter Code Archaeology</title>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; background: #0b0c15; color: #c8d1e0; }
+        h1 { color: #58a6ff; }
+        h2 { color: #79c0ff; border-bottom: 1px solid #30363d; padding-bottom: 0.3rem; }
+        button { background: #238636; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 6px; cursor: pointer; margin: 0.3rem; }
+        button:hover { background: #2ea043; }
+        .panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+        pre { background: #0d1117; padding: 1rem; border-radius: 6px; overflow-x: auto; }
+        .repo-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .repo-tag { background: #1f6feb; color: white; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.9rem; }
+        input { padding: 0.4rem; border-radius: 4px; border: 1px solid #30363d; background: #0d1117; color: #c8d1e0; }
+        .danger { background: #da3633; }
+        .danger:hover { background: #f85149; }
+    </style>
+</head>
+<body>
+    <h1>🌌 Graviton — Dark Matter Code Archaeology</h1>
+    <p>Detect invisible technical debt in procedurally-generated legacy repositories using astrophysics.</p>
+
+    <div class="panel">
+        <h2>Spawn Repository</h2>
+        <label>Modules: <input type="number" id="modules" value="30"></label>
+        <label>Dark Matter: <input type="number" id="dm" value="8"></label>
+        <label>Seed: <input type="number" id="seed" value="42"></label>
+        <button onclick="spawn()">Spawn</button>
+        <pre id="spawn-out"></pre>
+    </div>
+
+    <div class="panel">
+        <h2>Repositories</h2>
+        <button onclick="listRepos()">Refresh List</button>
+        <div id="repo-list" class="repo-list"></div>
+    </div>
+
+    <div class="panel">
+        <h2>Detections</h2>
+        <label>Repo ID: <input type="text" id="repo-id" placeholder="repo-id"></label>
+        <button onclick="detect('lens')">Lensing</button>
+        <button onclick="detect('rotate')">Rotation</button>
+        <button onclick="detect('cmb')">CMB</button>
+        <button onclick="detect('weak')">Weak Lensing</button>
+        <button onclick="detect('bao')">BAO</button>
+        <button onclick="detect('horizon')">Event Horizon</button>
+        <button class="danger" onclick="excavate()">Excavate</button>
+        <button onclick="report()">Verdict Report</button>
+        <pre id="detect-out"></pre>
+    </div>
+
+    <script>
+        async function spawn() {
+            const modules = document.getElementById("modules").value;
+            const dm = document.getElementById("dm").value;
+            const seed = document.getElementById("seed").value;
+            const res = await fetch("/spawn", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({modules: +modules, dark_matter: +dm, seed: +seed})
+            });
+            const data = await res.json();
+            document.getElementById("spawn-out").textContent = JSON.stringify(data, null, 2);
+            listRepos();
+        }
+        async function listRepos() {
+            const res = await fetch("/repos");
+            const data = await res.json();
+            const el = document.getElementById("repo-list");
+            el.innerHTML = data.map(r => `<span class="repo-tag" onclick="document.getElementById('repo-id').value='${r.id}'">${r.id} (${r.modules} mods, ${r.dark_matter} DM)</span>`).join("");
+        }
+        async function detect(endpoint) {
+            const id = document.getElementById("repo-id").value;
+            if (!id) { alert("Enter repo ID"); return; }
+            const res = await fetch(`/repos/${id}/${endpoint}`, {method: "POST"});
+            const data = await res.json();
+            document.getElementById("detect-out").textContent = JSON.stringify(data, null, 2);
+        }
+        async function excavate() {
+            const id = document.getElementById("repo-id").value;
+            if (!id) { alert("Enter repo ID"); return; }
+            const target = prompt("Target module?");
+            const mode = prompt("Mode (evaporate/accrete/annihilate)?");
+            const res = await fetch(`/repos/${id}/excavate`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({target, mode})
+            });
+            const data = await res.json();
+            document.getElementById("detect-out").textContent = JSON.stringify(data, null, 2);
+        }
+        async function report() {
+            const id = document.getElementById("repo-id").value;
+            if (!id) { alert("Enter repo ID"); return; }
+            const res = await fetch(`/repos/${id}/report`);
+            const data = await res.json();
+            document.getElementById("detect-out").textContent = JSON.stringify(data, null, 2);
+        }
+        listRepos();
+    </script>
+</body>
+</html>
